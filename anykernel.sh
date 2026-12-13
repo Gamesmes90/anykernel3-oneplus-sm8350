@@ -58,6 +58,17 @@ reset_ak;
 # vendor_boot install
 dump_boot;
 
+# Replace ramdisk modules (vendor_boot v3)
+if [ -d "$VENDORRD/lib/modules" ]; then
+    ui_print "- Replacing modules in vendor_boot...";
+    n=0;
+    for ko in $VENDORRD/lib/modules/*.ko; do
+        [ -f "$ko" ] || continue
+        cp -f "$ko" "$RAMDISK/lib/modules/$(basename $ko)" && n=$((n+1)) && ui_print "- replaced $(basename $ko)";
+    done;
+    [ $n -eq 6 ] || abort "Expected 6 vendor_boot modules, replaced $n";
+fi;
+
 write_boot;
 ## end vendor_boot install
 
